@@ -1,5 +1,19 @@
-target
 .DS_Store
 Thumbs.db
 *.log
 *.orig
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+Claude outputs/

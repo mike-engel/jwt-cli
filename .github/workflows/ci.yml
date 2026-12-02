@@ -1,64 +1,53 @@
-on: [push, pull_request]
-name: Continuous Integration
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version: "3.15"
+      - name: Install
+        run: uv sync --all-extras --locked
+      - name: Ruff check
+        run: uv run ruff check .
+      - name: Ruff format
+        run: uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy --strict src
+
   test:
-    name: Test on ${{ matrix.os }}::${{ matrix.label }}
+    name: Test ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            label: x86_64
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            label: x86_64 gnu
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-musl
-            label: x86_64 musl
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            label: x86_64
-
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.13", "3.14", "3.15"]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Install Rust
-        run: rustup update --no-self-update
-      - name: Install target
-        run: rustup target add ${{ matrix.target }}
-      - name: Install musl-tools
-        if: ${{ runner.os == 'Linux' }}
-        uses: awalsh128/cache-apt-pkgs-action@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          packages: musl-tools # provides musl-gcc
-          version: 1.0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: uv sync --all-extras --locked
       - name: Test
-        run: cargo test --target=${{ matrix.target }}
-
-  rustfmt:
-    name: Rustfmt
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Install Rust
-        run: rustup update --no-self-update
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-
-  clippy:
-    name: Clippy
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Install Rust
-        run: rustup update --no-self-update
-      - name: Clippy Check
-        run: cargo clippy -- -D warnings
+        run: uv run pytest --cov=jwtscope --cov-report=term-missing
