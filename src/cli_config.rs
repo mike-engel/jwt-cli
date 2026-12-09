@@ -118,7 +118,7 @@ pub struct EncodeArgs {
     pub no_typ: bool,
 
     /// the secret to sign the JWT with. Prefix with @ to read from a file or b64: to use base-64 encoded bytes
-    #[clap(long, short = 'S')]
+    #[clap(long, short = 'S', allow_hyphen_values = true)]
     #[clap(value_parser)]
     pub secret: String,
 
@@ -157,7 +157,7 @@ pub struct DecodeArgs {
     pub time_format: Option<TimeFormat>,
 
     /// The secret to validate the JWT with. Prefix with @ to read from a file or b64: to use base-64 encoded bytes
-    #[clap(long = "secret", short = 'S')]
+    #[clap(long = "secret", short = 'S', allow_hyphen_values = true)]
     #[clap(default_value = "")]
     #[clap(value_parser)]
     pub secret: String,
@@ -304,5 +304,22 @@ mod tests {
         assert!(time_format("yolo").is_err());
         assert!(time_format("2398ybdfiud93").is_err());
         assert!(time_format("+3").is_err());
+    }
+
+    #[test]
+    fn secret_may_start_with_a_hyphen() {
+        let encode =
+            App::try_parse_from(["jwt", "encode", "--secret", "-9LcjCfJyk", "{}"]).unwrap();
+        match encode.command {
+            Commands::Encode(args) => assert_eq!(args.secret, "-9LcjCfJyk"),
+            _ => panic!("expected encode"),
+        }
+
+        let decode =
+            App::try_parse_from(["jwt", "decode", "--secret", "-9LcjCfJyk", "a.b.c"]).unwrap();
+        match decode.command {
+            Commands::Decode(args) => assert_eq!(args.secret, "-9LcjCfJyk"),
+            _ => panic!("expected decode"),
+        }
     }
 }
