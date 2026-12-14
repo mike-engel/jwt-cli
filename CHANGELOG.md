@@ -1,5 +1,9 @@
 # Unreleased
 
+#### Fixes
+
+- Accept secrets that start with `-` in `encode` and `decode` #482
+
 # 6.2.0
 
 > 2024-11-27
