@@ -1,5 +1,9 @@
 # Unreleased
 
+#### Fixes
+
+- Allow `--secret` values that start with a hyphen
+
 # 6.2.0
 
 > 2024-11-27
