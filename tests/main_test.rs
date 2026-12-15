@@ -1248,4 +1248,22 @@ mod tests {
         let encoded_token = encode_token(&encode_arguments).unwrap();
         assert_eq!(encoded_token.as_str(), "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ6IjoxMjMsImEiOjEyM30.kvofE3KpCVQWpvrgx87u9LxjV-AK9bsVmS-Oddbz1Qg")
     }
+
+    #[test]
+    fn parses_secret_starting_with_hyphen() {
+        let secret = "-9LcjCfJykRqRV6hR4sb37JFaVEmSiXVPKr-GJGBtkU";
+        let encode_matcher = App::command()
+            .try_get_matches_from(vec!["jwt", "encode", "--secret", secret, "{\"sub\":\"t\"}"])
+            .unwrap();
+        let encode_matches = encode_matcher.subcommand_matches("encode").unwrap();
+        let encode_arguments = EncodeArgs::from_arg_matches(encode_matches).unwrap();
+        assert_eq!(encode_arguments.secret, secret);
+
+        let decode_matcher = App::command()
+            .try_get_matches_from(vec!["jwt", "decode", "--secret", secret, "token"])
+            .unwrap();
+        let decode_matches = decode_matcher.subcommand_matches("decode").unwrap();
+        let decode_arguments = DecodeArgs::from_arg_matches(decode_matches).unwrap();
+        assert_eq!(decode_arguments.secret, secret);
+    }
 }

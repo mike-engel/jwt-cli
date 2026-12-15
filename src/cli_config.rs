@@ -118,7 +118,7 @@ pub struct EncodeArgs {
     pub no_typ: bool,
 
     /// the secret to sign the JWT with. Prefix with @ to read from a file or b64: to use base-64 encoded bytes
-    #[clap(long, short = 'S')]
+    #[clap(long, short = 'S', allow_hyphen_values = true)]
     #[clap(value_parser)]
     pub secret: String,
 
@@ -157,7 +157,7 @@ pub struct DecodeArgs {
     pub time_format: Option<TimeFormat>,
 
     /// The secret to validate the JWT with. Prefix with @ to read from a file or b64: to use base-64 encoded bytes
-    #[clap(long = "secret", short = 'S')]
+    #[clap(long = "secret", short = 'S', allow_hyphen_values = true)]
     #[clap(default_value = "")]
     #[clap(value_parser)]
     pub secret: String,
